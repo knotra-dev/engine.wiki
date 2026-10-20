@@ -1,18 +1,35 @@
 # Configure the engine
 
-For one machine, use [Getting started](Getting-started). The default API address is `http://127.0.0.1:8787`.
+Start with [a local run](Getting-started). Run these commands on the **engine machine**, from the cloned `engine` folder.
 
-| Setting | Use it for |
-| --- | --- |
-| `KNOTRA_DATABASE_URL` | PostgreSQL connection |
-| `--profile FILE` | Models, tools, secrets, and sandbox limits |
-| `--data-dir DIR` | Local engine files |
-| `--listen HOST:PORT` | API listener |
-| `--cors-origin URL` | Allow one browser client origin |
+`examples/local/profile.yaml` is included in the checkout; local Ollama needs no API key. `make dev` supplies the local database URL and creates `.knotra` for engine files. Keep that folder across restarts.
 
-Use [the local profile](https://github.com/knotra-dev/engine/blob/main/examples/local/profile.yaml) as a starting point. Model providers are Ollama, OpenAI, and Anthropic. Provider keys come from the engine environment through profile secret references.
+For cloud models, create a key in [OpenAI API keys](https://platform.openai.com/api-keys) or [Claude Console](https://platform.claude.com/settings/keys). Your profile's `secrets` entries name the environment variables the engine reads. The engine access token below is a separate setting.
+
+## Access
+
+For Desktop on the same computer, skip this section. Otherwise, complete local setup and stop the engine with Ctrl-C.
+
+1. Obtain a TLS certificate for your server's hostname from your certificate issuer/server admin. Replace the two paths below with its PEM certificate and private-key files on the engine machine.
+2. In that terminal, create a token with OpenSSL and start the listener:
+
+```sh
+export KNOTRA_TLS_CERT='/absolute/path/to/certificate.pem'
+export KNOTRA_TLS_KEY='/absolute/path/to/private-key.pem'
+export KNOTRA_TOKEN="$(openssl rand -hex 32)"
+printf '%s\n' "$KNOTRA_TOKEN"
+KNOTRA_LISTEN=0.0.0.0:8787 make dev
+```
+
+Save the printed token privately for clients and restarts. Expected: `Knotra engine listening`; leave the terminal open. Allow client access to TCP port 8787 in your firewall.
+
+Connect to `https://YOUR-CERTIFICATE-HOSTNAME:8787` with the same token ([Desktop settings](https://github.com/knotra-dev/desktop/wiki/Engine-connection), [API check](HTTP-API)). For someone else's server, get both values from its owner.
+
+All token holders have operator access. For browser clients, set `--cors-origin` to the page's scheme, hostname, and port, without a path.
 
 ## Multiple servers
+
+Advanced setup: for separate API, scheduler, and executor machines, build a checkout on each with `make build`. Use a **new database/storage setup**: changing settings does not migrate existing files.
 
 ```mermaid
 flowchart TD
@@ -24,30 +41,31 @@ flowchart TD
     Workers --> S3
 ```
 
-Set the same database, bucket, prefix, and profile on each server. Create the bucket first; supply AWS credentials through workload identity or the standard AWS environment variables.
+Before starting processes, set these environment variables in **each server's terminal**:
 
-Commands below assume `knotra` is on your `PATH`.
+| Variable | Value to obtain or choose |
+| --- | --- |
+| `KNOTRA_DATABASE_URL` | Same PostgreSQL URL everywhere; database admin/provider supplies host, database, username and password |
+| `KNOTRA_S3_BUCKET`, `KNOTRA_S3_REGION` | Create a bucket in your storage provider's console; copy its name and region |
+| `KNOTRA_S3_PREFIX` | Choose a folder-like prefix, such as `production`; use the same value everywhere |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Bucket credentials from your storage provider; alternatively configure workload identity |
+
+For another S3 provider, set `KNOTRA_S3_ENDPOINT` to its endpoint URL and `KNOTRA_S3_PATH_STYLE=true` if required. Storage must support consistent reads and conditional writes (`If-None-Match` / `If-Match`).
+
+Copy the same profile to each checkout. Model URLs must work from executors; `127.0.0.1` means that machine. For sandbox workflows, API and executor hosts need Docker running, `make helper firewall`, and the profile's sandbox images pulled locally.
+
+Run **one command per intended machine**, from its `engine` folder. The API machine also needs the token/TLS settings above:
 
 ```sh
-export KNOTRA_DATABASE_URL='postgres://USER:PASSWORD@DATABASE/knotra?sslmode=require'
-export KNOTRA_S3_BUCKET='knotra'
-export KNOTRA_S3_PREFIX='production'
-export KNOTRA_S3_REGION='us-east-1'
-
-# Run each command on its intended server.
-knotra serve --role api --profile profile.yaml
-knotra serve --role scheduler --profile profile.yaml
-knotra serve --role executor --host-id worker-1 --profile profile.yaml
+bin/knotra serve --role api --listen 0.0.0.0:8787 --profile examples/local/profile.yaml
+bin/knotra serve --role scheduler --profile examples/local/profile.yaml
+bin/knotra serve --role executor --host-id worker-1 --profile examples/local/profile.yaml
 ```
 
-Give each executor a distinct, stable host ID. For another S3 provider, set `KNOTRA_S3_ENDPOINT` and, if needed, `KNOTRA_S3_PATH_STYLE=true`. The service must support consistent reads and conditional writes (`If-None-Match` / `If-Match`). API and executor hosts need Docker/helper access for workflows using sandboxes.
-
-## Access
-
-Remote access needs `KNOTRA_TOKEN`, `--tls-cert`, `--tls-key`, and a non-loopback listener. Clients use HTTPS and the same token. There is one trusted operator identity; per-user permissions are not implemented.
+Expected: API logs `Knotra engine listening`; others log `Knotra worker started`. Keep a unique, stable `--host-id` per executor. Clients connect to the API machine.
 
 ## Backups
 
-Stop every engine process that can write. Back up PostgreSQL and the complete file/S3 storage together. Restore both before starting the engine again. A database-only backup cannot recover output files or pending results.
+Stop all engine processes first. Back up PostgreSQL and all file storage (`.knotra` by default, or your configured shared directory/S3 bucket) together; restore both before restarting. A database-only backup cannot recover output files or pending results.
 
-For every flag: `knotra serve --help`.
+All flags: run `bin/knotra serve --help` from the checkout.

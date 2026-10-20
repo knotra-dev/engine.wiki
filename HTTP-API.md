@@ -1,12 +1,32 @@
 # Connect an app
 
-The engine serves HTTP at `/v1`. CLI and Desktop use the same API.
+CLI and Desktop use the engine's HTTP API at `/v1`. To use Desktop, follow [connection settings](https://github.com/knotra-dev/desktop/wiki/Engine-connection); the steps below are for checking a connection or building a client.
+
+## Check the connection
+
+1. Start the engine with [Getting started](Getting-started) and leave its terminal open.
+2. Open another terminal on the **same computer**. No particular folder is needed. Run:
 
 ```sh
-curl http://127.0.0.1:8787/v1/info
+curl --fail http://127.0.0.1:8787/v1/info
 ```
 
-Check that the response uses protocol `knotra.desktop/1` before connecting.
+Expected: JSON containing `"protocol":"knotra.desktop/1"`, an `engineId`, and `"principalId":"local"`. Other fields describe the engine version and supported features. A connection error means the engine is stopped or the address/port is wrong.
+
+For a token-protected engine, get the address and token from its owner ([your own server](Deployment#access)). In your **client terminal**, replace the values below. Remote addresses use HTTPS; a local engine may still use `http://127.0.0.1:8787`. Leave `/v1` off the address:
+
+```sh
+export KNOTRA_ENDPOINT='https://engine.example.com:8787'
+export KNOTRA_TOKEN='token-from-owner'
+curl --fail "$KNOTRA_ENDPOINT/v1/info" \
+  -H "Authorization: Bearer $KNOTRA_TOKEN"
+```
+
+Expected: the same protocol, with a `principalId` starting with `token-`. HTTP 401 means the token is missing or wrong. For TLS errors, check the hostname, certificate validity, and whether the client trusts its issuer.
+
+## Make requests
+
+Prefix each route below with the engine address; for example, local runs are at `http://127.0.0.1:8787/v1/runs`. Include the authorization header on every request if the engine uses a token.
 
 | Action | Route |
 | --- | --- |
@@ -17,11 +37,11 @@ Check that the response uses protocol `knotra.desktop/1` before connecting.
 | Inspect a run | `GET /v1/runs/{runId}` |
 | Follow live events | `GET /v1/runs/{runId}/events` (SSE) |
 
-Use the [OpenAPI file](https://github.com/knotra-dev/engine/blob/main/docs/api/desktop-v1.openapi.json) for request bodies, responses, and the remaining routes.
+Replace `{runId}` with the `id` of a run returned by the API, or copied from CLI/Desktop. The [OpenAPI file](https://github.com/knotra-dev/engine/blob/main/docs/api/desktop-v1.openapi.json) gives request bodies and response examples.
 
-- Keep the original `Idempotency-Key` when retrying a write after a lost response.
-- Reconnect event streams with `Last-Event-ID`.
-- Scope cached data to the engine and principal IDs returned by `/info`.
-- Remote connections require HTTPS and a bearer token. Browser clients also need an allowed CORS origin.
+- Create `Idempotency-Key` once per write (for example, with JavaScript's `crypto.randomUUID()`); reuse that exact value when retrying after a lost response.
+- For SSE, save the received event's `id` and send it as `Last-Event-ID` when reconnecting.
+- Keep cached data separate for each `engineId` and `principalId` from `/info`.
+- Browser clients need the page's origin allowed on the engine with `--cors-origin` ([configuration](Deployment#access)).
 
 [Go client](https://github.com/knotra-dev/engine/tree/main/internal/client) · [API implementation](https://github.com/knotra-dev/engine/tree/main/internal/api)

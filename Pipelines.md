@@ -1,16 +1,23 @@
 # Write a pipeline
 
-A pipeline is a YAML file describing steps, their inputs, and their outputs. Start from a working example:
+A pipeline is a YAML file describing steps, their inputs, and their outputs. In the **engine checkout** (the folder containing `Makefile`), create a working starter:
 
 ```sh
-knotra init my-workflow
-cd my-workflow
-knotra validate
+bin/knotra init my-workflow
+bin/knotra validate my-workflow/pipeline.yaml
 ```
 
-Edit `pipeline.yaml`, validate again, then run it with `knotra run --profile local --watch`.
+This creates `my-workflow/pipeline.yaml`. Validation runs offline and should print `Package is valid for the checks performed.`
 
-For example, the [game workflow](https://github.com/knotra-dev/engine/blob/main/examples/starter/tic-tac-toe/pipeline.yaml) does this:
+Open that file in your text editor. Try changing `spec.inputs.name.default` from `Knotra` to your name; keep the YAML indentation. Validate again, then run from the same engine folder:
+
+```sh
+bin/knotra run my-workflow/pipeline.yaml --profile local --watch
+```
+
+Execution needs the [running local engine](Getting-started). Expect `Status: succeeded` and a greeting using your chosen name; [download the file](Getting-started#3-read-the-result).
+
+For a larger example, the [game workflow](https://github.com/knotra-dev/engine/blob/main/examples/starter/tic-tac-toe/pipeline.yaml) does this:
 
 ```mermaid
 flowchart TD
@@ -34,6 +41,6 @@ The YAML expresses that cycle with a bounded `loop` node.
 | `loop` | Repeat with an attempt limit |
 | `pipeline` | Call another workflow |
 
-Your engine profile chooses the models, tools, secrets, and limits available to a pipeline. A pipeline cannot grant itself access.
+The engine profile supplies models, tools, secrets, and limits. `make dev` loads [examples/local/profile.yaml](https://github.com/knotra-dev/engine/blob/main/examples/local/profile.yaml) with ID `local`; the starter's `writer` uses its `model_main` connection. A pipeline cannot grant itself access.
 
-See the [hello YAML](https://github.com/knotra-dev/engine/blob/main/examples/starter/hello/pipeline.yaml), [local profile](https://github.com/knotra-dev/engine/blob/main/examples/local/profile.yaml), and [JSON Schema](https://github.com/knotra-dev/engine/blob/main/schemas/knotra-v1.schema.json) for actual fields.
+For another step, copy a small section from a [working example](Examples), then validate. The [JSON Schema](https://github.com/knotra-dev/engine/blob/main/schemas/knotra-v1.schema.json) is available when you need exact field names.

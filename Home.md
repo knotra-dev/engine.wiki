@@ -2,6 +2,8 @@
 
 Write an AI workflow in YAML. Run it, check its results, and approve steps that need a person.
 
+First time? Follow [Getting started](Getting-started) to produce `greeting.txt` on your computer. Then connect [Desktop](https://github.com/knotra-dev/desktop/wiki/Development) if you prefer a graphical editor.
+
 ```mermaid
 flowchart TD
     Client["CLI or Desktop"] --> Engine["Engine"]
