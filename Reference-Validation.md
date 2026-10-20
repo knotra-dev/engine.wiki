@@ -10,7 +10,7 @@ flowchart LR
 
 | Check | Entry point |
 | --- | --- |
-| Static package checks | `knotra validate FILE --profile PROFILE_FILE` |
+| Static package checks | `knotra validate FILE --profile-file PROFILE_FILE` |
 | Authoritative engine checks | `knotra validate FILE --remote --profile PROFILE_ID` |
 | Structural contract | [JSON Schema](https://github.com/knotra-dev/engine/blob/main/schemas/knotra-v1.schema.json) |
 | Acceptance/rejection cases | [Fixture manifest](https://github.com/knotra-dev/engine/blob/main/contracts/v1/fixtures/manifest.json) |

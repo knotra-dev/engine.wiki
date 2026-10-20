@@ -30,7 +30,7 @@ This is a design sketch: cycles are expressed with a `loop` node, while each gra
 Start from the [hello YAML](https://github.com/knotra-dev/engine/blob/main/examples/starter/hello/pipeline.yaml) or [other examples](https://github.com/knotra-dev/engine/wiki/Examples). Validate locally, then against the engine:
 
 ```sh
-bin/knotra validate examples/starter/hello/pipeline.yaml --profile examples/local/profile.yaml
+bin/knotra validate examples/starter/hello/pipeline.yaml --profile-file examples/local/profile.yaml
 bin/knotra validate examples/starter/hello/pipeline.yaml --remote --profile local
 ```
 

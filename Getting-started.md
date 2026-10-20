@@ -1,11 +1,26 @@
 # Getting started
 
-Start Docker and Ollama. Use Go from [go.mod](https://github.com/knotra-dev/engine/blob/main/go.mod), Make, Docker with Compose, and Ollama.
+These examples use a CLI built from `main`.
+See [CLI migration](CLI#migrate-existing-commands) when updating an older binary.
+
+Create and validate a pipeline without a running engine, Docker, database or model. To build the CLI, use Go from [go.mod](https://github.com/knotra-dev/engine/blob/main/go.mod) and Make:
 
 ```sh
 git clone https://github.com/knotra-dev/engine.git
 cd engine
 make install
+make build
+bin/knotra init my-pipeline
+bin/knotra validate my-pipeline/pipeline.yaml
+```
+
+`init` creates an editable `pipeline.yaml` without overwriting an existing file. `validate` and `run` use `pipeline.yaml` in the current directory when no file is given. See [CLI](https://github.com/knotra-dev/engine/wiki/CLI) for profile selection and migration from older commands.
+
+## Run on a local engine
+
+Execution needs a running engine. For the bundled local examples, start Docker and Ollama and use Docker Compose. From the same checkout:
+
+```sh
 make infra
 ollama pull qwen3.5:9b
 make dev
@@ -16,7 +31,8 @@ Leave the engine running. In a second terminal, from the same checkout:
 ```sh
 bin/knotra validate examples/starter/hello/pipeline.yaml --remote --profile local
 bin/knotra run examples/starter/hello/pipeline.yaml --profile local --wait
-bin/knotra runs list
+bin/knotra runs
+bin/knotra status RUN_ID
 ```
 
 ```mermaid
@@ -29,7 +45,7 @@ flowchart LR
 Use the returned run and artifact IDs:
 
 ```sh
-bin/knotra artifacts list --run RUN_ID
+bin/knotra artifacts --run RUN_ID
 bin/knotra artifacts download ARTIFACT_ID --output greeting.txt
 ```
 
@@ -73,9 +89,9 @@ In a second terminal from the same archive directory:
 
 ```sh
 ./knotra run knotra-data/examples/tic-tac-toe/pipeline.yaml --profile local
-./knotra runs list
-./knotra runs watch RUN_ID
-./knotra artifacts list --run RUN_ID
+./knotra runs
+./knotra logs RUN_ID
+./knotra artifacts --run RUN_ID
 ./knotra artifacts download HTML_ARTIFACT_ID --output index.html
 ```
 
@@ -109,7 +125,7 @@ Wait for **release_authorization** to reach `waiting_human`. The overall run can
 Running. List requests to inspect the inputs and response schema, then save the request ID:
 
 ```sh
-./knotra requests list --run RUN_ID --all --json
+./knotra requests --run RUN_ID --json
 ```
 
 Review the dossier and executed checks using the artifact IDs in the request inputs and
@@ -123,8 +139,8 @@ directory**. List requests again: the saved request and its files remain availab
   --output 'reviewer="Your name"' \
   --output 'change_ticket="CHANGE-1042"' \
   --output 'comments="Reviewed executed gates and risk recommendations."'
-./knotra runs watch RUN_ID
-./knotra artifacts list --run RUN_ID
+./knotra logs RUN_ID
+./knotra artifacts --run RUN_ID
 ./knotra artifacts download ZIP_ARTIFACT_ID --output authorized-release.zip
 ```
 

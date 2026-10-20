@@ -173,8 +173,8 @@ In another terminal from the repository root:
 ```sh
 bin/knotra validate examples/starter/hello/pipeline.yaml --remote --profile local
 bin/knotra run examples/starter/hello/pipeline.yaml --profile local --wait
-bin/knotra runs list
-bin/knotra artifacts list --run RUN_ID
+bin/knotra runs
+bin/knotra artifacts --run RUN_ID
 bin/knotra artifacts download ARTIFACT_ID --output greeting.txt
 ```
 
@@ -182,12 +182,12 @@ Downloads verify size and SHA-256; replacing an existing file requires `--force`
 resource checks happen with `--remote` and at admission. For human requests:
 
 ```sh
-bin/knotra requests list --run RUN_ID --all --json
+bin/knotra requests --run RUN_ID --json
 bin/knotra requests respond REQUEST_ID --outputs response.json
-bin/knotra runs watch RUN_ID
+bin/knotra logs RUN_ID
 ```
 
-After transport loss, inspect `operations list` and reconcile with `operations retry OPERATION_ID`,
+After transport loss, inspect `operations` and reconcile with `operations retry OPERATION_ID`,
 which keeps the original command key. An uncertain external effect needs `runs resolve`; `resume`
 cannot bypass it. Completed operations are restored from journals, and a lost unfinished agent
 workspace is not automatically re-executed.

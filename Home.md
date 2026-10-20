@@ -11,6 +11,7 @@ flowchart TD
 
 | I want to… | Go to |
 | --- | --- |
+| Create and validate a pipeline offline | [CLI starter workflow](CLI#create-and-run-a-pipeline) |
 | Start the engine and run a workflow | [Getting started](Getting-started) |
 | Try games, research or release review | [Examples](Examples) |
 | Write a pipeline | [Pipelines](Pipelines) |

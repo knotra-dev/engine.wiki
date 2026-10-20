@@ -30,9 +30,9 @@ flowchart TD
 The starter profile supplies `model_main` through Ollama `qwen3.5:9b`; Python/Node run in Docker sandboxes. Prepare PostgreSQL, helper and `python:3.13-alpine` / `node:22-alpine` images via [Deployment](https://github.com/knotra-dev/engine/wiki/Deployment).
 
 ```sh
-bin/knotra validate examples/starter/hello/pipeline.yaml --profile examples/local/profile.yaml
+bin/knotra validate examples/starter/hello/pipeline.yaml --profile-file examples/local/profile.yaml
 bin/knotra run examples/starter/hello/pipeline.yaml --profile local --wait
-bin/knotra artifacts list --run RUN_ID
+bin/knotra artifacts --run RUN_ID
 bin/knotra artifacts download ARTIFACT_ID --output FILE_NAME
 ```
 
@@ -161,14 +161,14 @@ review and human feedback. Artifacts are produced only after approval and revisi
 From the repository root after starting the engine:
 
 ```sh
-bin/knotra validate examples/starter/hello/pipeline.yaml --profile examples/local/profile.yaml
+bin/knotra validate examples/starter/hello/pipeline.yaml --profile-file examples/local/profile.yaml
 bin/knotra run examples/starter/hello/pipeline.yaml --profile local --wait
 bin/knotra run examples/starter/research-dossier/pipeline.yaml --profile local --wait
 bin/knotra run examples/starter/tic-tac-toe/pipeline.yaml --profile local --wait
 bin/knotra run examples/starter/publication/pipeline.yaml --profile local
 ```
 
-For publication, find the request with `bin/knotra requests list --run RUN_ID --all --json`, then
+For publication, find the request with `bin/knotra requests --run RUN_ID --json`, then
 submit a `response.json` containing, for example:
 
 ```json
@@ -176,7 +176,7 @@ submit a `response.json` containing, for example:
 ```
 
 Use `bin/knotra requests respond REQUEST_ID --outputs response.json`, then
-`bin/knotra runs watch RUN_ID`. Download any result with
+`bin/knotra logs RUN_ID`. Download any result with
 `bin/knotra artifacts download ARTIFACT_ID --output FILE_NAME`.
 
 `go test ./examples/starter` checks all five scenarios against the actual bundled profile without
@@ -203,8 +203,8 @@ From the repository root, with quickstart running:
 ```sh
 bin/knotra run examples/starter/tic-tac-toe/pipeline.yaml \
   --profile local --inputs examples/showcase/game-repair/inputs.json
-bin/knotra runs watch RUN_ID
-bin/knotra artifacts list --run RUN_ID
+bin/knotra logs RUN_ID
+bin/knotra artifacts --run RUN_ID
 bin/knotra artifacts download HTML_ARTIFACT_ID --output index.html
 ```
 
@@ -255,7 +255,7 @@ repository root:
 
 ```sh
 bin/knotra validate examples/showcase/portfolio-review/pipeline.yaml \
-  --profile examples/local/profile.yaml
+  --profile-file examples/local/profile.yaml
 bin/knotra run examples/showcase/portfolio-review/pipeline.yaml --profile local
 ```
 
@@ -339,7 +339,7 @@ python3 examples/showcase/release-gate/scripts/pack_snapshot.py \
   examples/showcase/release-gate/sample \
   --output .knotra/release-gate/repository.zip
 bin/knotra validate examples/showcase/release-gate/pipeline.yaml \
-  --profile examples/local/profile.yaml
+  --profile-file examples/local/profile.yaml
 bin/knotra artifacts upload .knotra/release-gate/repository.zip \
   --media-type application/zip --json
 ```
@@ -349,7 +349,7 @@ Copy the returned `artifact.id`:
 ```sh
 bin/knotra run examples/showcase/release-gate/pipeline.yaml \
   --profile local --artifact repository=ARTIFACT_ID
-bin/knotra runs watch RUN_ID
+bin/knotra logs RUN_ID
 ```
 
 Pass `--endpoint http://127.0.0.1:8788` if you chose another engine address. The same pipeline uses an
