@@ -1,6 +1,14 @@
 # Examples
 
-Start the [local engine](Getting-started). Run the commands below in the **engine checkout**, the folder containing `Makefile`. The game and publication walkthroughs below use included default inputs.
+Start the [local engine](Getting-started) and use its `knotra` shell helper. Run these commands beside `compose.container.yaml`.
+
+Download the examples once (skip this if you already have an `examples` folder):
+
+```sh
+curl -fsSL https://github.com/knotra-dev/engine/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 engine-main/examples
+```
+
+You should now have `examples/starter/tic-tac-toe/pipeline.yaml`. No build or engine restart is needed. The walkthroughs use default inputs.
 
 | Example | What happens |
 | --- | --- |
@@ -13,35 +21,35 @@ Start the [local engine](Getting-started). Run the commands below in the **engin
 ## Try the game
 
 ```sh
-bin/knotra run examples/starter/tic-tac-toe/pipeline.yaml --profile local --watch
+knotra run examples/starter/tic-tac-toe/pipeline.yaml --profile local --watch
 ```
 
-Wait for `Status: succeeded`. Copy the ID from `Accepted run …` as `RUN_ID`. List its files with `bin/knotra artifacts --run RUN_ID`; find **NAME = index.html** and copy its **ID** as `HTML_ARTIFACT_ID`:
+Wait for `Status: succeeded`. Copy the ID from `Accepted run …` as `RUN_ID`. List its files with `knotra artifacts --run RUN_ID`; find **NAME = index.html** and copy its **ID** as `HTML_ARTIFACT_ID`:
 
 ```sh
-bin/knotra artifacts download HTML_ARTIFACT_ID -o index.html
+knotra artifacts download HTML_ARTIFACT_ID -o index.html
 ```
 
-Open `index.html` from the engine folder in a browser to play. If that filename exists, choose another `-o` name. The workflow fails if its tests still fail after four attempts.
+Open `index.html` from this folder in a browser to play. If that filename exists, choose another `-o` name. The workflow fails if its tests still fail after four attempts.
 
 ## Respond to a review
 
 Start the publication example:
 
 ```sh
-bin/knotra run examples/starter/publication/pipeline.yaml --profile local
+knotra run examples/starter/publication/pipeline.yaml --profile local
 ```
 
 Copy its **Run** value as `RUN_ID`. The model needs time to draft and review; repeat these checks until `approve` shows `waiting_human` and a request appears:
 
 ```sh
-bin/knotra status RUN_ID
-bin/knotra requests --run RUN_ID --json
+knotra status RUN_ID
+knotra requests --run RUN_ID --json
 ```
 
 Read that request's `prompt`, `inputs` (brief, draft, editor findings), and `responseSchema`. Copy the **id** of the request with **status = open** as `REQUEST_ID`.
 
-For **this publication example**, if you approve, create `response.json` in the engine folder using your text editor:
+For **this publication example**, if you approve, create `response.json` beside `compose.container.yaml` using your text editor:
 
 ```json
 {"approved": true, "feedback": "Keep it concise and apply the editor's corrections."}
@@ -50,10 +58,10 @@ For **this publication example**, if you approve, create `response.json` in the 
 Edit `feedback` to your own instructions, then submit:
 
 ```sh
-bin/knotra requests respond REQUEST_ID --outputs response.json
-bin/knotra runs wait RUN_ID
+knotra requests respond REQUEST_ID --outputs response.json
+knotra runs wait RUN_ID
 ```
 
-Expect `Status: succeeded`; [list and download](CLI#inspect-and-control-a-run) `publication.md` and `review-history.json`. This only creates files. If you do not approve, leave the request open or use `bin/knotra cancel RUN_ID`. Other workflows require the fields in their own `responseSchema`.
+Expect `Status: succeeded`; [list and download](CLI#inspect-and-control-a-run) `publication.md` and `review-history.json`. This only creates files. If you do not approve, leave the request open or use `knotra cancel RUN_ID`. Other workflows require the fields in their own `responseSchema`.
 
 Research examples use supplied exercise data, not live web searches. For release-gate, its [packer script](https://github.com/knotra-dev/engine/blob/main/examples/showcase/release-gate/scripts/pack_snapshot.py) creates the ZIP from the included `sample` folder; reviewer names and ticket numbers are entered fields, not verified identities.

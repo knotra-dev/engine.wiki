@@ -36,7 +36,7 @@ knotra init hello
 knotra run hello/pipeline.yaml --profile local --watch
 ```
 
-`info` should show `Endpoint: http://127.0.0.1:8787`. The run prints `Accepted run …`, then events and finally `Status: succeeded`. Copy that run ID; use it wherever `RUN_ID` appears below.
+`info` should show `Endpoint: http://127.0.0.1:8787`. `init` creates `hello/pipeline.yaml` beside Compose; `/workspace` in its output means this folder. The run prints `Accepted run …`, then events and finally `Status: succeeded`. Copy that run ID; use it wherever `RUN_ID` appears below.
 
 ## 3. Read the result
 
