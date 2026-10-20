@@ -1,25 +1,23 @@
-# Knotra Engine
+# Knotra
 
-Define AI workflows in YAML. Inspect results, approve steps and resume after restarts.
+Write an AI workflow in YAML. Run it, check its results, and approve steps that need a person.
 
 ```mermaid
 flowchart TD
-    Client["CLI / Desktop"] <-->|"YAML + HTTP / SSE"| Engine["Knotra Engine"]
-    Engine --> Work["Models + MCP + Docker"]
-    Engine --> Data[("PostgreSQL + files / S3")]
+    Client["CLI or Desktop"] --> Engine["Engine"]
+    Engine --> Work["Models, tools, Docker"]
+    Engine --> Data[("Saved runs and files")]
 ```
 
-| I want to… | Go to |
+| What do you need? | Page |
 | --- | --- |
-| Create and validate a pipeline offline | [CLI starter workflow](CLI#create-and-run-a-pipeline) |
-| Start the engine and run a workflow | [Getting started](Getting-started) |
-| Try games, research or release review | [Examples](Examples) |
-| Write a pipeline | [Pipelines](Pipelines) |
-| Use commands or connect a client | [CLI](CLI) · [HTTP API](HTTP-API) |
-| Understand execution and recovery | [Architecture](Architecture) |
-| Configure storage, workers and backups | [Deployment](Deployment) |
-| Change the engine or run checks | [Development](Development) · [Verification](Verification) |
+| Run your first workflow | [Getting started](Getting-started) |
+| Find something to try | [Examples](Examples) |
+| Write a workflow | [Pipelines](Pipelines) |
+| Find a command | [CLI](CLI) |
+| Connect your own app | [HTTP API](HTTP-API) |
+| Understand the engine | [Architecture](Architecture) |
+| Configure servers and storage | [Deployment](Deployment) |
+| Work on the code | [Development](Development) |
 
-Detailed contracts are collapsed on reference pages. Expand them when implementing or changing behavior.
-
-[Source](https://github.com/knotra-dev/engine) · [Desktop](https://github.com/knotra-dev/desktop) · [Development workspace](https://github.com/knotra-dev/dev) · [User docs](https://knotra-dev.github.io/docs/)
+[Source](https://github.com/knotra-dev/engine) · [Desktop](https://github.com/knotra-dev/desktop)
