@@ -18,7 +18,9 @@ ollama pull qwen3.5:9b
 docker compose -f compose.container.yaml up -d --wait
 ```
 
-The first setup downloads the model and Docker images. Wait for Compose to report the engine as healthy. It runs in the background with profile **local**, using Ollama on this computer at `http://127.0.0.1:11434`.
+The first setup downloads about **6.6 GB** for the model, plus Docker images. Wait for Compose to report the engine as healthy. It runs in the background with profile **local**, using Ollama on this computer at `http://127.0.0.1:11434`.
+
+If `ollama pull` reports `redirect target not allowed` with a non-public `198.18.*` address, your VPN is returning fake IPs. Try disconnecting the VPN and repeating `ollama pull qwen3.5:9b`; reconnect afterward. `ollama list` should show `qwen3.5:9b` before you continue.
 
 ## 2. Run a workflow
 
