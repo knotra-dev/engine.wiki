@@ -1,33 +1,37 @@
 # Run your first workflow
 
-Install [Git](https://git-scm.com/downloads), [Go 1.27.1 or newer](https://go.dev/doc/install), Make, [Docker with Compose](https://docs.docker.com/get-started/get-docker/), and [Ollama](https://ollama.com/download). Commands below use a macOS/Linux terminal. On Windows, run the tools and Ollama inside WSL, with Docker Desktop’s WSL integration enabled.
+Install [Docker with Compose](https://docs.docker.com/get-started/get-docker/) and [Ollama](https://ollama.com/download). The engine and CLI use prebuilt images; no Go, Make or source checkout is needed. Commands below use a macOS/Linux terminal. On Windows, use a WSL shell with Docker Desktop's WSL integration and Linux containers.
 
-On macOS, install Git and Make with `xcode-select --install`; on Ubuntu/WSL, use `sudo apt install git make`.
+This setup uses host networking. Linux Docker Engine supports it; in Docker Desktop 4.34+, enable **Settings → Resources → Network → Enable host networking**. See [Docker's requirements](https://docs.docker.com/engine/network/drivers/host/).
 
 Start Docker and Ollama. If Ollama is not running as an app or service, run `ollama serve` in its own terminal and leave it open.
 
 ## 1. Start the engine
 
-Open a terminal in the folder where you want to keep the source code:
+Open a terminal where you want to keep your workflows and engine data:
 
 ```sh
-git clone https://github.com/knotra-dev/engine.git
-cd engine
-make install
-make infra
+mkdir knotra && cd knotra
+curl -fsSLO https://raw.githubusercontent.com/knotra-dev/engine/main/compose.container.yaml
+docker compose -f compose.container.yaml --profile tools pull
 ollama pull qwen3.5:9b
-make dev
+docker compose -f compose.container.yaml up -d --wait
 ```
 
-The first setup downloads the model and Docker images. Wait for `Knotra engine listening`; keep this terminal open. `make dev` loads the included `examples/local/profile.yaml` as profile **local**, using Ollama on this computer.
+The first setup downloads the model and Docker images. Wait for Compose to report the engine as healthy. It runs in the background with profile **local**, using Ollama on this computer at `http://127.0.0.1:11434`.
 
 ## 2. Run a workflow
 
-Open a second terminal in the same **engine** folder (the one containing `Makefile`):
+Stay in the folder containing `compose.container.yaml`. Define a short CLI command for this terminal, then create and run a workflow:
 
 ```sh
-bin/knotra info
-bin/knotra run examples/starter/hello/pipeline.yaml --profile local --watch
+knotra() {
+  docker compose -f compose.container.yaml run --rm -T \
+    --user "$(id -u):$(id -g)" cli "$@"
+}
+knotra info
+knotra init hello
+knotra run hello/pipeline.yaml --profile local --watch
 ```
 
 `info` should show `Endpoint: http://127.0.0.1:8787`. The run prints `Accepted run …`, then events and finally `Status: succeeded`. Copy that run ID; use it wherever `RUN_ID` appears below.
@@ -35,20 +39,22 @@ bin/knotra run examples/starter/hello/pipeline.yaml --profile local --watch
 ## 3. Read the result
 
 ```sh
-bin/knotra artifacts --run RUN_ID
+knotra artifacts --run RUN_ID
 ```
 
 In the table, find **NAME = greeting.txt** and copy its **ID** as `ARTIFACT_ID`. Replace that placeholder in:
 
 ```sh
-bin/knotra artifacts download ARTIFACT_ID -o greeting.txt
+knotra artifacts download ARTIFACT_ID -o greeting.txt
 cat greeting.txt
 ```
 
-You should see a short greeting. The downloaded file is in your engine folder. If it already exists, choose another output filename.
+You should see a short greeting. The downloaded file is beside `compose.container.yaml`. If it already exists, choose another output filename. The CLI runs as your user; receipts and event cursors persist in `.knotra-cli` beside Compose.
 
 Desktop on the same computer uses `http://127.0.0.1:8787`; leave its token field empty for this setup. For another server, see [connection settings](Deployment#access).
 
-Ctrl-C in the **first** terminal stops the engine. `make stop` stops PostgreSQL and keeps its data. To restart, run `make infra`, then `make dev`, from the engine folder.
+Stop with `docker compose -f compose.container.yaml down`; restart from the same folder with `docker compose -f compose.container.yaml up -d --wait`. Engine files persist in `.knotra-container` and PostgreSQL uses a Docker volume. Keep both; `down --volumes` deletes the database. The engine controls the host Docker socket and needs a trusted operator; workflows still execute in their separate sandboxes.
+
+Prefer a native binary? [Release archives](https://github.com/knotra-dev/engine/releases) need no compiler; keep both helpers beside the executable. Native `init` and offline `validate` also work without Docker.
 
 Next: [create your own pipeline](CLI#create-a-pipeline) or [try another example](Examples).

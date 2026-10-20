@@ -1,6 +1,26 @@
 # Configure the engine
 
-Start with [a local run](Getting-started). Run these commands on the **engine machine**, from the cloned `engine` folder.
+Start with [a local run](Getting-started) using prebuilt Docker images.
+
+## Images and local settings
+
+The public images `ghcr.io/knotra-dev/engine` and `ghcr.io/knotra-dev/firewall` support Linux `amd64` and `arm64`. The engine image includes the CLI, Linux sandbox helper and Docker CLI.
+
+| Tag | Meaning |
+| --- | --- |
+| `latest`, `main` | Follow successful main-branch builds |
+| `sha-<full-commit>` | Pin one commit |
+| `v…` | Pin a tagged release; release tags do not move `latest` |
+
+To pin Compose, set `KNOTRA_IMAGE=ghcr.io/knotra-dev/engine:TAG` and `KNOTRA_FIREWALL_IMAGE=ghcr.io/knotra-dev/firewall:TAG` in your environment or a `.env` file beside `compose.container.yaml`, replacing `TAG` with the same chosen tag. Then run `docker compose -f compose.container.yaml --profile tools pull` and `docker compose -f compose.container.yaml up -d --wait`.
+
+Engine files default to `${PWD}/.knotra-container`; `KNOTRA_CONTAINER_DATA_DIR` selects another **absolute** host path. Compose mounts it at the identical container path so sandbox containers can access staged files. PostgreSQL persists in a separate Docker volume on loopback port `25432`. The engine controls the local Docker socket; use `KNOTRA_DOCKER_SOCKET` if it is not `/var/run/docker.sock`.
+
+`docker compose -f compose.container.yaml down` keeps data; adding `--volumes` deletes PostgreSQL. Keep both stores and the same data path across restarts. Remote access still requires a token and TLS; the local Compose setup binds the API to loopback.
+
+## Configure a source installation
+
+The advanced commands below use the optional [source development setup](https://github.com/knotra-dev/engine#develop-from-source). Run them on the **engine machine**, from the cloned `engine` folder. The Docker quickstart above does not require this toolchain.
 
 `examples/local/profile.yaml` is included in the checkout; local Ollama needs no API key. `make dev` supplies the local database URL and creates `.knotra` for engine files. Keep that folder across restarts.
 
@@ -66,6 +86,6 @@ Expected: API logs `Knotra engine listening`; others log `Knotra worker started`
 
 ## Backups
 
-Stop all engine processes first. Back up PostgreSQL and all file storage (`.knotra` by default, or your configured shared directory/S3 bucket) together; restore both before restarting. A database-only backup cannot recover output files or pending results.
+Stop all engine processes first. Back up PostgreSQL and all file storage (`.knotra-container` for Compose, `.knotra` for source setup, or your configured shared directory/S3 bucket) together; restore both before restarting. A database-only backup cannot recover output files or pending results.
 
-All flags: run `bin/knotra serve --help` from the checkout.
+All flags: run `docker run --rm ghcr.io/knotra-dev/engine:latest serve --help`, or `bin/knotra serve --help` from a built checkout.
