@@ -3,7 +3,7 @@
 Default checks need no model weights or paid credentials. Service checks are opt-in and use disposable development resources.
 
 ```mermaid
-flowchart LR
+flowchart TD
     A[Unit / race / fixtures] --> B[PostgreSQL + Docker + MCP]
     B --> C[Process kill + backup / restore]
     C --> D[Distributed roles + S3]

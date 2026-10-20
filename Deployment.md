@@ -4,7 +4,7 @@ Use [Getting Started](https://github.com/knotra-dev/engine/wiki/Getting-started)
 Production needs shared durable storage, backups, trusted profiles and configured API access.
 
 ```mermaid
-flowchart LR
+flowchart TD
     Client[CLI / desktop] --> API[API role]
     API <--> DB[(PostgreSQL + River)]
     Scheduler[Scheduler role] <--> DB
@@ -54,7 +54,7 @@ Use a stable, unique host ID for every concurrent executor. See [complete settin
 ## Keep recovery possible
 
 ```mermaid
-flowchart LR
+flowchart TD
     Stop[Stop every writer] --> Backup[Back up database + all durable objects]
     Backup --> Verify[Verify copies and record matching binary/config]
     Verify --> Restore[Restore both before starting any role]

@@ -3,13 +3,10 @@
 Define AI workflows in YAML. Inspect results, approve steps and resume after restarts.
 
 ```mermaid
-flowchart LR
-    YAML["YAML package"] --> Engine["Knotra Engine"]
-    Client["CLI / Desktop"] <-->|"HTTP + SSE"| Engine
-    Engine --> Model["Models"]
-    Engine --> Tools["MCP + Docker"]
-    Engine <-->|"State"| DB[("PostgreSQL")]
-    Engine <-->|"Files + outcomes"| Storage[("Filesystem / S3")]
+flowchart TD
+    Client["CLI / Desktop"] <-->|"YAML + HTTP / SSE"| Engine["Knotra Engine"]
+    Engine --> Work["Models + MCP + Docker"]
+    Engine --> Data[("PostgreSQL + files / S3")]
 ```
 
 | I want to… | Go to |

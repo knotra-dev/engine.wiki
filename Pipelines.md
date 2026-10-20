@@ -3,7 +3,7 @@
 A package contains YAML and explicitly included supporting files. A trusted `EngineProfile` supplies connections, permissions and limits.
 
 ```mermaid
-flowchart LR
+flowchart TD
     Input["Typed inputs"] --> Model["llm / agent"]
     Model --> Check["code / tool"]
     Check --> Decide{"switch"}

@@ -3,7 +3,7 @@
 Start with a small run, then inspect its graph, saved activity and artifacts. [Getting started](https://github.com/knotra-dev/engine/wiki/Getting-started) prepares the engine.
 
 ```mermaid
-flowchart LR
+flowchart TD
     Hello[Hello] --> Research[Research dossier]
     Research --> Review[Durable human review]
     Hello --> Game[Game generation / repair]
@@ -41,7 +41,7 @@ For a remote engine, use `--endpoint https://ENGINE_HOST:PORT` with `KNOTRA_TOKE
 ## Evidence before publication
 
 ```mermaid
-flowchart LR
+flowchart TD
     Input[Declared input files] --> Execute[Execute / extract]
     Execute --> Verify[Deterministic checks]
     Verify --> Review[Human request]

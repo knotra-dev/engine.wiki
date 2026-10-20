@@ -12,7 +12,7 @@ sequenceDiagram
     E-->>C: Command receipt
     C->>E: GET /runs/{runId}/events (Last-Event-ID)
     E-->>C: Durable SSE
-    Note over C,E: After transport loss, reconcile the original command key
+    Note over C,E: Reconnect with the original command key
 ```
 
 | Need | Endpoint / rule |
