@@ -59,6 +59,6 @@ To use this separately started engine from Desktop, select **Connect to an exist
 
 Stop with `docker compose -f compose.container.yaml down`; restart from the same folder with `docker compose -f compose.container.yaml up -d --wait`. Engine files persist in `.knotra-container` and PostgreSQL uses a Docker volume. Keep both; `down --volumes` deletes the database. The engine controls the host Docker socket and needs a trusted operator; workflows still execute in their separate sandboxes.
 
-Prefer a native binary? [Release archives](https://github.com/knotra-dev/engine/releases) need no compiler; keep both helpers beside the executable. Native `init` and offline `validate` also work without Docker.
+For a native binary, [build the CLI from source](Development). Native `init` and offline `validate` also work without Docker.
 
 Next: [create your own pipeline](CLI#create-a-pipeline) or [try another example](Examples).
