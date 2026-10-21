@@ -3,6 +3,8 @@
 - [Getting started](Getting-started)
 - [Examples](Examples)
 - [Pipelines](Pipelines)
+- [Models, tools and environments](Resources)
+- [MCP](MCP)
 - [CLI](CLI)
 - [HTTP API](HTTP-API)
 - [Architecture](Architecture)

@@ -26,6 +26,61 @@ The advanced commands below use the optional [source development setup](https://
 
 For cloud models, create a key in [OpenAI API keys](https://platform.openai.com/api-keys) or [Claude Console](https://platform.claude.com/settings/keys). Your profile's `secrets` entries name the environment variables the engine reads. The engine access token below is a separate setting.
 
+For account-backed CLI models, use `codex` or `claude` instead. Install the corresponding CLI on the engine machine and finish `codex login` or `claude auth login` as the engine OS user. API keys are not used by those adapters. Their required isolation flags and account state are checked before use; workflow tools still run through Knotra's permissions. The standard container image does not configure those host account logins for you. [Resources](Resources) lists all supported provider choices.
+
+## Managed connection manifests
+
+Desktop normally writes and applies this configuration for its own local engine. Use **Settings → Model sources** and **MCP servers**, then select connections on blocks. See [model setup](https://knotra-dev.github.io/docs/en/docs/guides/connect-models/) and [MCP tools](https://knotra-dev.github.io/docs/en/docs/guides/mcp-tools/).
+
+For an advanced native CLI setup, `quickstart` and `doctor` accept `--connections-file`. This JSON manifest overlays several connections onto the persistent quickstart profile. For example, save this as `connections.json`:
+
+```json
+{
+  "models": {
+    "local_ollama": {
+      "provider": "ollama",
+      "model": "qwen3.5:9b",
+      "baseUrl": "http://127.0.0.1:11434"
+    },
+    "account_codex": {"provider": "codex", "model": "default"}
+  },
+  "mcp": {
+    "local_tools": {
+      "transport": "streamable_http",
+      "url": "http://127.0.0.1:8000/mcp",
+      "allowedTools": []
+    }
+  },
+  "secrets": {},
+  "remove": [],
+  "removeMcp": []
+}
+```
+
+The example declares local Ollama, a Codex account and a local MCP endpoint. The empty MCP allowlist grants no tools; discover the server and explicitly add the names you need. Install/sign in to each provider and start the specified server before using it. The manifest can also contain only MCP connections or no model connections.
+
+With a native release bundle and Docker available, run:
+
+```sh
+knotra quickstart --connections-file ./connections.json --dir ./knotra-managed --no-run
+```
+
+Infrastructure starts independently of model availability; admission checks the selected model/tools when a run is submitted. This command reads the manifest at startup. Editing the file does not hot-reload a manually started engine. Keep the same `--dir` and ports to retain its runs and files; use `--no-run` to avoid submitting the built-in example.
+
+| Manifest field | Effect |
+| --- | --- |
+| `models` | Add or replace model connections by ID |
+| `mcp` | Add or replace MCP connections by ID |
+| `secrets` | Map secret IDs to environment variable names, such as `{"provider_key":{"env":"OPENAI_API_KEY"}}` |
+| `remove` | Remove explicitly named model connection IDs from the base profile |
+| `removeMcp` | Remove explicitly named MCP connection IDs from the base profile |
+
+Omitted connections are preserved; removing an entry from the manifest alone does not remove an editable base-profile connection. The overlay preserves unrelated sandboxes and other base settings, and writes a separate `managed-profile.json` without rewriting `profile.json`. If an ID is both removed and supplied, the supplied connection wins. The input limit is 4 MiB; unknown fields and inline credential values are rejected.
+
+Model `auth` and MCP `headers`/`env` credentials use `{"secretRef":"provider_key"}` with a corresponding `secrets` environment reference. MCP Authorization environment values include the full header value, while model key references contain the API key. Keep secrets out of the manifest, pipeline YAML and source control. [MCP discovery](MCP#inspect-an-http-server-from-the-cli) shows the header-reference format.
+
+Desktop uses immutable per-launch manifest and credential references, and tracks desired, staged and applied snapshots. It waits until all unfinished runs are terminal before switching its owned engine to new sources, including when a run is paused or waiting for a human. The idle admission handshake closes the final check/start race. A manually connected remote engine is not reconfigured by local Settings. See [Architecture](Architecture#connections-and-admitted-runs).
+
 ## Access
 
 For Desktop on the same computer, skip this section. Otherwise, complete local setup and stop the engine with Ctrl-C.

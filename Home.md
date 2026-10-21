@@ -2,7 +2,7 @@
 
 Write an AI workflow in YAML. Run it, check its results, and approve steps that need a person.
 
-First time? Follow [Getting started](Getting-started) to produce `greeting.txt` on your computer. Then connect [Desktop](https://github.com/knotra-dev/desktop/wiki/Development) if you prefer a graphical editor.
+First time? Use [Desktop's guided tour](https://knotra-dev.github.io/docs/) to learn the editor, or follow [Getting started](Getting-started) to produce `greeting.txt` from the CLI. Desktop keeps saved model sources and MCP servers, lets each block select its model and tools, and can be controlled by an assistant through MCP.
 
 ```mermaid
 flowchart TD
@@ -16,6 +16,8 @@ flowchart TD
 | Run your first workflow | [Getting started](Getting-started) |
 | Find something to try | [Examples](Examples) |
 | Write a workflow | [Pipelines](Pipelines) |
+| Choose models, tools and code environments | [Resources](Resources) |
+| Add MCP tools or let an assistant control Knotra | [MCP](MCP) |
 | Find a command | [CLI](CLI) |
 | Connect your own app | [HTTP API](HTTP-API) |
 | Understand the engine | [Architecture](Architecture) |

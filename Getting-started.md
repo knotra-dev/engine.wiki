@@ -1,5 +1,7 @@
 # Run your first workflow
 
+Prefer the graphical editor? [Desktop's user guide](https://knotra-dev.github.io/docs/) starts with an interactive tour and an optional connection step. Save several model sources in Settings, choose a model on each block, and add external MCP tools when needed. The commands below are the independent Docker/CLI route.
+
 Install [Docker with Compose](https://docs.docker.com/get-started/get-docker/) and [Ollama](https://ollama.com/download). The engine and CLI use prebuilt images; no Go, Make or source checkout is needed. Commands below use a macOS/Linux terminal. On Windows, use a WSL shell with Docker Desktop's WSL integration and Linux containers.
 
 This setup uses host networking. Linux Docker Engine supports it; in Docker Desktop 4.34+, enable **Settings → Resources → Network → Enable host networking**. See [Docker's requirements](https://docs.docker.com/engine/network/drivers/host/).
@@ -53,7 +55,7 @@ cat greeting.txt
 
 You should see a short greeting. The downloaded file is beside `compose.container.yaml`. If it already exists, choose another output filename. The CLI runs as your user; receipts and event cursors persist in `.knotra-cli` beside Compose.
 
-Desktop on the same computer uses `http://127.0.0.1:8787`; leave its token field empty for this setup. For another server, see [connection settings](Deployment#access).
+To use this separately started engine from Desktop, select **Connect to an existing engine** and use `http://127.0.0.1:8787`; leave its token field empty for this setup. Desktop's local source settings do not rewrite this engine's profiles. For another server, see [connection settings](Deployment#access).
 
 Stop with `docker compose -f compose.container.yaml down`; restart from the same folder with `docker compose -f compose.container.yaml up -d --wait`. Engine files persist in `.knotra-container` and PostgreSQL uses a Docker volume. Keep both; `down --volumes` deletes the database. The engine controls the host Docker socket and needs a trusted operator; workflows still execute in their separate sandboxes.
 

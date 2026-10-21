@@ -47,4 +47,26 @@ Run `knotra operations`; copy the **ID** of the original command as `OPERATION_I
 
 A run waiting for resolution of an external action needs evidence of what actually happened. Verify that action first; `knotra runs resolve --help` explains how to record the outcome. Retrying an operation does not settle an unknown external effect.
 
-For command options, run e.g. `knotra artifacts download --help`. To inspect the CLI without Compose, use `docker run --rm ghcr.io/knotra-dev/engine:latest --help`. The image includes the Docker CLI but not the Compose plugin; use the downloaded Compose file instead of the native CLI's `quickstart` command.
+## Choose another model source
+
+A current native CLI's `quickstart` supports `ollama`, `openai`, `anthropic`, `openai-compatible`, `codex` and `claude`. Codex and Claude require their installed CLI and account login on the engine machine, under the same OS user that runs the engine:
+
+```sh
+codex login
+knotra quickstart --provider codex --dir ./knotra-codex --no-run
+```
+
+For Claude Code, use `claude auth login`, then `knotra quickstart --provider claude --dir ./knotra-claude --no-run`. Run one setup at a time; select a free `--postgres-port` and `--listen` address if keeping another setup running. The CLI account integrations use account login and usage limits, while OpenAI/Anthropic API connections use their API keys. They are separate choices.
+
+For multiple simultaneous sources, use Desktop Settings or an advanced [connection manifest](Deployment#managed-connection-manifests) with `--connections-file`. See [Resources](Resources) for selecting a model per block.
+
+## MCP commands
+
+| Command | Purpose |
+| --- | --- |
+| `knotra mcp discover --json` | Read `{url, headers, secrets}` from stdin; list HTTP MCP tools without calling them |
+| `knotra mcp serve --desktop --bridge-file …` | Serve MCP over stdio for the running Desktop app; use the configuration copied from its Settings |
+
+[MCP](MCP) has setup steps, credential-reference examples, limits and retry rules. The Desktop control server edits the live app; it does not start workflows merely by connecting.
+
+For command options, run e.g. `knotra artifacts download --help`. To inspect the CLI without Compose, use `docker run --rm ghcr.io/knotra-dev/engine:latest --help`. The image includes the Docker CLI but not the Compose plugin; use the downloaded Compose file instead of the native CLI's `quickstart` command. Desktop MCP control uses the local executable supplied by the app's copied configuration.

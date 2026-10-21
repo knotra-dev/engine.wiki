@@ -2,6 +2,8 @@
 
 CLI and Desktop use the engine's HTTP API at `/v1`. To use Desktop, follow [connection settings](https://github.com/knotra-dev/desktop/wiki/Engine-connection); the steps below are for checking a connection or building a client.
 
+To let an assistant create pipelines, configure saved sources and operate the same workspace visible in Desktop, use [Knotra's MCP control server](MCP#let-an-assistant-control-the-running-app). The engine HTTP API operates engine data; it does not edit Desktop's local drafts or OS credential store. Desktop's private admission-control handshake is for its owned child and is not a public source-editing API.
+
 ## Check the connection
 
 1. Start the engine with [Getting started](Getting-started) and leave its terminal open.

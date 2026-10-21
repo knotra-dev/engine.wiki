@@ -41,6 +41,10 @@ The YAML expresses that cycle with a bounded `loop` node.
 | `loop` | Repeat with an attempt limit |
 | `pipeline` | Call another workflow |
 
-The engine profile supplies models, tools, secrets, and limits. The standard image includes profile `local` ([source](https://github.com/knotra-dev/engine/blob/main/examples/local/profile.yaml)); the starter's `writer` uses its `model_main` connection. A pipeline cannot grant itself access.
+The engine profile supplies model connections, MCP servers, Docker environments, secrets and limits. The standard image includes profile `local` ([source](https://github.com/knotra-dev/engine/blob/main/examples/local/profile.yaml)). In the starter, `writer` is just a pipeline alias for `model_main`; it is not a provider or model ID. Each alias may choose a model from its connection, so two blocks can use different models from the same provider. See [models, tools and environments](Resources) for the declaration fields and permission limits.
+
+In Desktop, select the source and model on each Model or Agent block, select an environment on Code or Agent blocks, and enable tools on the block. The editor maintains these declarations. [Block connections](https://knotra-dev.github.io/docs/en/docs/guides/block-connections/) explains the controls; [MCP](MCP) covers external tools and assistant control of the editor.
+
+A Human block declares the response fields a person must provide, such as an approval boolean or review text. Desktop renders supported schemas as a form with the prompt and context; advanced schemas retain JSON editing. See the [user guide](https://knotra-dev.github.io/docs/) for responding in the Inbox and reading the run timeline. CLI responses remain JSON objects matching those declared output fields.
 
 For another step, copy a small section from a [working example](Examples), then validate. The [JSON Schema](https://github.com/knotra-dev/engine/blob/main/schemas/knotra-v1.schema.json) is available when you need exact field names.
